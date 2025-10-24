@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ARAMI Invoice Generator</title>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: #f5f5f5;
+            margin: 0;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background-color: white;
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0 0 20px rgba(0,0,0,0.1);
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        
+        .header h1 {
+            color: #333;
+            font-size: 2.5em;
+            margin: 0;
+            letter-spacing: 2px;
+        }
+        
+        .header p {
+            color: #666;
+            font-size: 1.1em;
+            margin: 10px 0 0 0;
+        }
+        
+        .form-group {
+            margin-bottom: 25px;
+        }
+        
+        .form-row {
+            display: flex;
+            gap: 20px;
+        }
+        
+        .form-row .form-group {
+            flex: 1;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #333;
+        }
+        
+        input[type="text"],
+        input[type="date"],
+        input[type="number"],
+        input[type="tel"],
+        input[type="email"],
+        select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+            background-color: white;
+        }
+        
+        input[type="text"]:focus,
+        input[type="date"]:focus,
+        input[type="number"]:focus,
+        input[type="tel"]:focus,
+        input[type="email"]:focus,
+        select:focus {
+            outline: none;
+            border-color: #4CAF50;
+        }
+        
+        select {
+            cursor: pointer;
+        }
+        
+        .submit-btn {
+            background-color: #4CAF50;
+            color: white;
+            padding: 15px 30px;
+            border: none;
+            border-radius: 5px;
+            font-size: 18px;
+            cursor: pointer;
+            width: 100%;
+            transition: background-color 0.3s;
+        }
+        
+        .submit-btn:hover {
+            background-color: #45a049;
+        }
+        
+        .section-title {
+            color: #333;
+            font-size: 1.3em;
+            margin: 30px 0 20px 0;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #4CAF50;
+        }
+        
+        .help-text {
+            font-size: 0.9em;
+            color: #666;
+            margin-top: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>ARAMI</h1>
+            <p>Invoice Generator</p>
+        </div>
+        
+        <form action="/generate_invoice" method="POST">
+            <h2 class="section-title">Booking Information</h2>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="check_in_date">Check-in Date *</label>
+                    <input type="date" id="check_in_date" name="check_in_date" required>
+                </div>
+                <div class="form-group">
+                    <label for="check_out_date">Check-out Date *</label>
+                    <input type="date" id="check_out_date" name="check_out_date" required>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label for="apartment_name">Apartment Name *</label>
+                <input type="text" id="apartment_name" name="apartment_name" placeholder="e.g., Damac Vera Residences" required>
+                <div class="help-text">Enter the building or apartment complex name</div>
+            </div>
+            
+            <div class="form-group">
+                <label for="bdr_amount">Bedroom Type *</label>
+                <select id="bdr_amount" name="bdr_amount" required>
+                    <option value="">Select bedroom type</option>
+                    <option value="Studio">Studio</option>
+                    <option value="1 BDR">1 BDR</option>
+                    <option value="2 BDR">2 BDR</option>
+                    <option value="3 BDR">3 BDR</option>
+                </select>
+                <div class="help-text">Select the bedroom type for the apartment</div>
+            </div>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="booking_type">Booking Type *</label>
+                    <select id="booking_type" name="booking_type" required>
+                        <option value="Direct" selected>Direct</option>
+                        <option value="Airbnb">Airbnb</option>
+                        <option value="Booking.com">Booking.com</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="payment_type">Payment Type *</label>
+                    <select id="payment_type" name="payment_type" required>
+                        <option value="Nomod" selected>Nomod</option>
+                        <option value="Stripe">Stripe</option>
+                        <option value="Airbnb">Airbnb</option>
+                        <option value="Booking.com">Booking.com</option>
+                    </select>
+                </div>
+            </div>
+            
+            <h2 class="section-title">Financial Information</h2>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="total_amount">Total Amount (AED) *</label>
+                    <input type="number" id="total_amount" name="total_amount" step="0.01" min="0" required>
+                </div>
+                <div class="form-group">
+                    <label for="amount_paid">Amount Paid (AED) *</label>
+                    <input type="number" id="amount_paid" name="amount_paid" step="0.01" min="0" required>
+                </div>
+            </div>
+            
+            <h2 class="section-title">Bill To Information</h2>
+            
+            <div class="form-group">
+                <label for="bill_to_type">Bill To Type *</label>
+                <select id="bill_to_type" name="bill_to_type" required onchange="toggleBillToFields()">
+                    <option value="legal">Legal Entity</option>
+                    <option value="individual">Individual</option>
+                </select>
+            </div>
+            
+            <!-- Legal Entity Fields -->
+            <div id="legal_fields">
+                <div class="form-group">
+                    <label for="company_name">Company Name *</label>
+                    <input type="text" id="company_name" name="company_name" placeholder="Company name">
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="trade_license">Trade License Number</label>
+                        <input type="text" id="trade_license" name="trade_license" placeholder="Trade license number">
+                    </div>
+                    <div class="form-group">
+                        <label for="trn">TRN</label>
+                        <input type="text" id="trn" name="trn" placeholder="TRN number">
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="contact_person">Contact Person</label>
+                    <input type="text" id="contact_person" name="contact_person" placeholder="Contact person name">
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="phone">Phone Number</label>
+                        <input type="tel" id="phone" name="phone" placeholder="Phone number">
+                    </div>
+                    <div class="form-group">
+                        <label for="email">Email</label>
+                        <input type="email" id="email" name="email" placeholder="Email address">
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Individual Fields -->
+            <div id="individual_fields" style="display: none;">
+                <div class="form-group">
+                    <label for="customer_name">Customer Name *</label>
+                    <input type="text" id="customer_name" name="customer_name" placeholder="Full name">
+                </div>
+                
+                <div class="form-group">
+                    <label for="id_number">ID/Passport Number</label>
+                    <input type="text" id="id_number" name="id_number" placeholder="e.g., 784-1996-2106822-2">
+                    <div class="help-text">Enter Emirates ID or Passport number (optional)</div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="phone">Phone Number</label>
+                        <input type="tel" id="phone" name="phone" placeholder="Phone number">
+                    </div>
+                    <div class="form-group">
+                        <label for="email">Email</label>
+                        <input type="email" id="email" name="email" placeholder="Email address">
+                    </div>
+                </div>
+            </div>
+            
+            <button type="submit" class="submit-btn">Generate Invoice</button>
+        </form>
+    </div>
+    
+    <script>
+        // Auto-calculate balance due
+        document.getElementById('total_amount').addEventListener('input', calculateBalance);
+        document.getElementById('amount_paid').addEventListener('input', calculateBalance);
+        
+        function calculateBalance() {
+            const total = parseFloat(document.getElementById('total_amount').value) || 0;
+            const paid = parseFloat(document.getElementById('amount_paid').value) || 0;
+            const balance = total - paid;
+            
+            // You could display this somewhere if needed
+            console.log('Balance Due: AED', balance.toFixed(2));
+        }
+        
+        // Validate dates
+        document.getElementById('check_out_date').addEventListener('change', function() {
+            const checkIn = document.getElementById('check_in_date').value;
+            const checkOut = this.value;
+            
+            if (checkIn && checkOut && checkOut <= checkIn) {
+                alert('Check-out date must be after check-in date');
+                this.value = '';
+            }
+        });
+        
+        // Toggle bill-to fields based on type
+        function toggleBillToFields() {
+            const billToType = document.getElementById('bill_to_type').value;
+            const legalFields = document.getElementById('legal_fields');
+            const individualFields = document.getElementById('individual_fields');
+            
+            if (billToType === 'legal') {
+                legalFields.style.display = 'block';
+                individualFields.style.display = 'none';
+                
+                // Make company name required for legal
+                document.getElementById('company_name').required = true;
+                document.getElementById('customer_name').required = false;
+                document.getElementById('id_number').required = false;
+            } else {
+                legalFields.style.display = 'none';
+                individualFields.style.display = 'block';
+                
+                // Make customer name required for individual, ID optional
+                document.getElementById('company_name').required = false;
+                document.getElementById('customer_name').required = true;
+                document.getElementById('id_number').required = false;
+            }
+        }
+        
+        // Initialize form on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            toggleBillToFields();
+        });
+    </script>
+</body>
+</html>
+
